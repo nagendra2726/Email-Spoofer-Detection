@@ -1,0 +1,171 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Email Spoofing Detection Tool</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=Orbitron:wght@500;700;900&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <div class="overlay" id="scan-overlay">
+        <div class="scan-animation">
+            <div class="radar"></div>
+            <p>Scanning Headers...</p>
+        </div>
+    </div>
+
+    <header>
+        <div class="logo">
+            <span class="shield-icon">🛡️</span>
+            <h1>Email Spoofing Detection Tool</h1>
+        </div>
+        <p>Analyze Email Headers for Phishing & Spoofing</p>
+    </header>
+
+    <main class="container">
+        <section class="input-section card">
+            <h2>Raw Email Headers</h2>
+            <div class="action-bar">
+                <button id="btn-sample" class="btn secondary">Load Sample Header</button>
+                <button id="btn-clear" class="btn secondary danger">Clear</button>
+            </div>
+            <textarea id="header-input" rows="12" placeholder="Paste raw email headers here...&#10;&#10;From: Amazon Support <support@amazon-security.com>&#10;Return-Path: attacker@gmail.com&#10;Received: from 185.203.119.10&#10;Authentication-Results: spf=fail dkim=fail dmarc=fail"></textarea>
+            <button id="btn-analyze" class="btn primary full-width">Analyze Email</button>
+        </section>
+
+        <section id="results-section" class="results-section hidden">
+            <div class="results-header">
+                <h2>Analysis Results</h2>
+                <button id="btn-copy" class="btn secondary small">Copy Results</button>
+            </div>
+
+            <div class="dashboard-grid">
+                <!-- Score Card -->
+                <div class="card score-card">
+                    <h3>Spoofing Risk Score</h3>
+                    <div class="score-display">
+                        <svg viewBox="0 0 36 36" class="circular-chart">
+                            <path class="circle-bg"
+                                d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831"
+                            />
+                            <path class="circle" id="score-circle"
+                                stroke-dasharray="0, 100"
+                                d="M18 2.0845
+                                a 15.9155 15.9155 0 0 1 0 31.831
+                                a 15.9155 15.9155 0 0 1 0 -31.831"
+                            />
+                            <text x="18" y="20.35" class="percentage" id="score-text">0</text>
+                        </svg>
+                    </div>
+                    <div class="verdict" id="verdict-text">SAFE</div>
+                    <div class="progress-bar-container">
+                        <div class="progress-bar" id="score-bar"></div>
+                    </div>
+                </div>
+
+                <!-- Extracted Data -->
+                <div class="card data-card">
+                    <h3>Extracted Information</h3>
+                    <div class="data-item">
+                        <span class="label">From:</span>
+                        <span class="value" id="ext-from">-</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label">Return-Path:</span>
+                        <span class="value" id="ext-return-path">-</span>
+                    </div>
+                    <div class="data-item">
+                        <span class="label">Received IP:</span>
+                        <span class="value" id="ext-ip">-</span>
+                    </div>
+                </div>
+
+                <!-- Auth Results -->
+                <div class="card auth-card">
+                    <h3>Authentication Results</h3>
+                    <table class="auth-table">
+                        <thead>
+                            <tr>
+                                <th>Check</th>
+                                <th>Status</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>SPF</td>
+                                <td><span class="badge" id="badge-spf">-</span></td>
+                            </tr>
+                            <tr>
+                                <td>DKIM</td>
+                                <td><span class="badge" id="badge-dkim">-</span></td>
+                            </tr>
+                            <tr>
+                                <td>DMARC</td>
+                                <td><span class="badge" id="badge-dmarc">-</span></td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Domain Reputation -->
+                <div class="card reputation-card">
+                    <h3>Domain Reputation Report</h3>
+                    <div id="reputation-content">
+                        <div class="data-item">
+                            <span class="label">Domain:</span>
+                            <span class="value" id="rep-domain">-</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="label">Trust Level:</span>
+                            <span class="value" id="rep-trust">-</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="label">Age:</span>
+                            <span class="value" id="rep-age">-</span>
+                        </div>
+                        <div class="data-item">
+                            <span class="label">Blacklist Status:</span>
+                            <span class="value" id="rep-blacklist">-</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Malware Scan -->
+                <div class="card malware-card">
+                    <h3>Attachment Malware Scan</h3>
+                    <div class="upload-zone" id="upload-zone">
+                        <input type="file" id="file-input" hidden>
+                        <div class="upload-icon">📁</div>
+                        <p>Click or drag to upload attachment</p>
+                        <span class="file-info" id="file-info">No file selected</span>
+                        <button id="btn-scan" class="btn secondary small full-width" style="margin-top: 1rem;">Scan Attachment</button>
+                    </div>
+                    <div id="scan-result" class="hidden" style="margin-top:1rem;">
+                        <div class="scan-status-badge" id="scan-status-badge">CLEAN</div>
+                        <p id="scan-details" style="font-size: 0.9rem; margin-top:0.5rem;"></p>
+                    </div>
+                </div>
+
+                <!-- Red Flags -->
+                <div class="card flags-card">
+                    <h3>Red Flags Detected</h3>
+                    <ul id="red-flags-list" class="flags-list">
+                        <!-- Populated dynamically -->
+                    </ul>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <footer>
+        <p>Cybersecurity Project | Email Spoofing Detection Platform</p>
+    </footer>
+
+    <script src="script.js"></script>
+</body>
+</html>
